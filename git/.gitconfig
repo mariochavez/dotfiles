@@ -1,0 +1,34 @@
+[user]
+name = Mario Alberto Chávez
+email = mario.chavez@gmail.com
+[diff]
+	tool = Kaleidoscope
+[difftool "kaleidoscope"]
+	cmd = ksdiff --wait --relative-path \"\" \"\"
+[merge]
+	tool = Kaleidoscope
+[mergetool "kaleidoscope"]
+	cmd = ksdiff --wait --merge --output \"\" \"\" \"\" \"\"
+	trustExitCode = true
+[difftool "Kaleidoscope"]
+	cmd = ksdiff --partial-changeset --relative-path \"$MERGED\" -- \"$LOCAL\" \"$REMOTE\"
+[difftool]
+	prompt = false
+	trustExitCode = true
+[mergetool "Kaleidoscope"]
+	cmd = ksdiff --merge --output \"$MERGED\" --base \"$BASE\" -- \"$LOCAL\" --snapshot \"$REMOTE\" --snapshot
+	trustExitCode = true
+[mergetool]
+	prompt = false
+[init]
+	defaultBranch = main
+[credential]
+	helper = 
+	helper = !gh auth git-credential
+[pull]
+	rebase = true
+[rebase]
+	autoStash = true
+# Machine-local settings (per-folder identities and keys). Not tracked.
+[include]
+	path = ~/.gitconfig.local

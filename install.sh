@@ -14,7 +14,7 @@ set -euo pipefail
 cd "$(dirname "$0")"
 REPO="$PWD"
 
-STOW_PACKAGES=(bat bin claude-code ghostty herdr mise nvim pi starship tmux yazi zsh)
+STOW_PACKAGES=(bat bin claude-code ghostty git herdr mise nvim pi starship tmux yazi zsh)
 
 # Packages whose target directory is also a runtime state directory, so stow
 # must link the individual files and never fold the parent. Without this, a

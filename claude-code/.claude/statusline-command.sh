@@ -11,7 +11,7 @@ effort=$(echo "$input" | jq -r '.effort.level // empty')
 ctx_size=$(echo "$input" | jq -r '.context_window.context_window_size // empty')
 ctx_used=$(echo "$input" | jq -r '.context_window.current_usage // {} | (.input_tokens // 0) + (.cache_creation_input_tokens // 0) + (.cache_read_input_tokens // 0)')
 ctx_pct=$(echo "$input" | jq -r '.context_window.used_percentage // empty')
-email=$(jq -r '.oauthAccount.emailAddress // empty' "$HOME/.claude.json" 2>/dev/null)
+email=$(jq -r '.oauthAccount.emailAddress // empty' "${CLAUDE_CONFIG_DIR:-$HOME}/.claude.json" 2>/dev/null)
 branch=$(git -C "$cwd" --no-optional-locks rev-parse --abbrev-ref HEAD 2>/dev/null)
 
 # -- Palette (truecolor) --
