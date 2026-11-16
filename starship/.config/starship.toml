@@ -1,6 +1,9 @@
 # Catppuccin Mocha palette
 palette = "catppuccin_mocha"
 
+# Work context first; every other module keeps starship's default order.
+format = "$env_var$all"
+
 [palettes.catppuccin_mocha]
 rosewater = "#f5e0dc"
 flamingo = "#f2cdcd"
@@ -286,4 +289,16 @@ style = "bold yellow"
 
 [solidity]
 format = '\[[$symbol($version)]($style)\]'
+style = "bold blue"
+
+# Work-context markers. A folder's untracked mise.toml sets one of these
+# variables to the context's name, so no client name lives in this repo.
+[env_var.context_orange]
+variable = "WORK_CONTEXT_ORANGE"
+format = '[● $env_value]($style) '
+style = "bold peach"
+
+[env_var.context_blue]
+variable = "WORK_CONTEXT_BLUE"
+format = '[● $env_value]($style) '
 style = "bold blue"
