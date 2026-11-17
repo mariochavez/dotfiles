@@ -1,10 +1,22 @@
 #!/usr/bin/env bash
 # fragua-host — manage the Fragua agent on Docker or Apple Container.
 #
-# Usage:  fragua-host (-d|-c) [command]
+# Usage:  fragua-host (-d|-c) [-h HOST] [command]
 #
 #   -d, --docker        use Docker / OrbStack
 #   -c, --container     use Apple Container
+#   -h, --host HOST     which agent to manage. `rp` -> container fragua-agent-rp
+#                       with its own volumes (fragua-config-rp, fragua-secrets-rp,
+#                       fragua-workdir-rp, fragua-data-rp). Any other value, or
+#                       no -h, -> the default fragua-agent and its volumes.
+#                       A bare `-h` with nothing after it still prints this help.
+#   -n, --network NET   attach the agent to network NET (e.g. fragua-net, so it can
+#                       reach a database container by name). Docker: the network is
+#                       created if missing, and up/restart attach an existing
+#                       container that isn't on it yet.
+#
+# `recreate` (Docker) keeps every non-default network the old container was on,
+# so a rebuild never silently cuts the agent off its database — with or without -n.
 #
 # Commands (default: up):
 #   up        create the agent if missing, else start it (idempotent)
@@ -20,7 +32,7 @@
 #             • running         -> exec into the live agent (secrets READ-ONLY,
 #               no /host); a warning is printed
 #   rm        stop and delete the agent container (named volumes are kept)
-#   help      show this help (also -h, --help; no engine flag required)
+#   help      show this help (also --help or a bare -h; no engine flag required)
 #
 # Examples:
 #   fragua-host -c            # start the agent on Apple Container (idempotent)
@@ -32,29 +44,54 @@
 #   fragua-host -c logs       # tail the agent
 #   fragua-host -c shell      # interactive RW setup shell, $PWD at /host
 #   fragua-host -c rm         # remove the container (volumes survive)
+#   fragua-host -d -h rp up   # start the rp agent (fragua-agent-rp)
+#   fragua-host -d -h rp logs # tail the rp agent
+#   fragua-host -d -h rp -n fragua-net up   # rp agent, able to reach fragua-postgres
 #   fragua-host help          # show this help
 #
-# Env overrides:  FRAGUA_IMAGE (default local/fragua:latest), FRAGUA_NAME (default fragua-agent)
+# Env overrides:  FRAGUA_IMAGE (default local/fragua:latest),
+#                 FRAGUA_NAME (default fragua-agent, or fragua-agent-rp with -h rp),
+#                 FRAGUA_NETWORK (default for -n; unset = no extra network)
 set -euo pipefail
 
+usage() { # print the header comment block (line 2 → first non-comment), stripping "# "
+  awk 'NR>=2 && /^#/ { sub(/^# ?/, ""); print; next } NR>=2 { exit }' "$0"
+}
+
 IMAGE="${FRAGUA_IMAGE:-local/fragua:latest}"
-NAME="${FRAGUA_NAME:-fragua-agent}"
-VOLUMES=(fragua-config fragua-secrets fragua-workdir fragua-data)
 
 engine=""
+host=""
+network="${FRAGUA_NETWORK:-}"
 command_="up"
 
 while [[ $# -gt 0 ]]; do
   case "$1" in
   -d | --docker) engine=docker ;;
   -c | --container) engine=container ;;
+  -h | --host)
+    # A bare `-h` was the help flag before -h took a value; keep that working.
+    [[ $# -ge 2 ]] || {
+      usage
+      exit 0
+    }
+    [[ "$2" == rp ]] && host=rp || host=""
+    shift
+    ;;
+  -n | --network)
+    [[ $# -ge 2 && "$2" != -* ]] || {
+      echo "fragua-host: $1 needs a network name" >&2
+      exit 1
+    }
+    network="$2"
+    shift
+    ;;
   --bash) command_=shell ;; # backward-compat alias
   up | down | stop | restart | recreate | status | logs | shell | bash | rm)
     command_="$1"
     ;;
-  help | -h | --help) # print the header comment block (line 2 → first non-comment),
-    # stripping the leading "# "; no engine flag required.
-    awk 'NR>=2 && /^#/ { sub(/^# ?/, ""); print; next } NR>=2 { exit }' "$0"
+  help | --help) # no engine flag required
+    usage
     exit 0
     ;;
   *)
@@ -73,6 +110,17 @@ command -v "$engine" >/dev/null 2>&1 || {
   echo "fragua-host: '$engine' not found on PATH" >&2
   exit 1
 }
+
+# Each agent gets its own container AND its own volumes: fragua-config holds the
+# agent's Fragua login + Claude token and fragua-workdir its checkouts, so two
+# agents sharing them would act as one host and clobber each other's trees.
+suffix="${host:+-$host}"
+NAME="${FRAGUA_NAME:-fragua-agent$suffix}"
+VOL_CONFIG="fragua-config$suffix"
+VOL_SECRETS="fragua-secrets$suffix"
+VOL_WORKDIR="fragua-workdir$suffix"
+VOL_DATA="fragua-data$suffix"
+VOLUMES=("$VOL_CONFIG" "$VOL_SECRETS" "$VOL_WORKDIR" "$VOL_DATA")
 
 # Normalize aliases.
 [[ "$command_" == "stop" ]] && command_=down
@@ -105,16 +153,46 @@ ensure_volumes() {
   done
 }
 
+ensure_network() {
+  [[ -n "$network" && "$engine" == docker ]] || return 0
+  docker network inspect "$network" >/dev/null 2>&1 || {
+    echo "fragua-host: creating network '$network'…"
+    docker network create "$network" >/dev/null
+  }
+}
+
+# extra_networks -> the container's networks other than Docker's built-in ones
+extra_networks() {
+  docker inspect -f '{{range $k, $v := .NetworkSettings.Networks}}{{$k}} {{end}}' "$NAME" 2>/dev/null |
+    tr ' ' '\n' | awk 'NF && $0 != "bridge" && $0 != "host" && $0 != "none"' || true
+}
+
+# attach_networks NET... -> connect $NAME to each network it isn't on yet (Docker)
+attach_networks() {
+  [[ "$engine" == docker ]] || return 0
+  local current n
+  current="$(extra_networks)"
+  for n in "$@"; do
+    [[ -n "$n" ]] || continue
+    grep -qx -- "$n" <<<"$current" && continue
+    echo "fragua-host: attaching '$NAME' to network '$n'…"
+    docker network connect "$n" "$NAME" ||
+      echo "fragua-host: WARNING — could not attach '$NAME' to '$n'." >&2
+  done
+}
+
 run_detached() {
   ensure_volumes
+  ensure_network
   local common=(
-    -v fragua-config:/fragua-config:rw
-    -v fragua-secrets:/fragua-secrets:ro
-    -v fragua-workdir:/fragua-workdir:rw
-    -v fragua-data:/fragua-data:rw
+    -v "$VOL_CONFIG":/fragua-config:rw
+    -v "$VOL_SECRETS":/fragua-secrets:ro
+    -v "$VOL_WORKDIR":/fragua-workdir:rw
+    -v "$VOL_DATA":/fragua-data:rw
   )
+  [[ -n "$network" ]] && common+=(--network "$network")
   if [[ "$engine" == "docker" ]]; then
-    docker run -d --name "$NAME" --restart unless-stopped "${common[@]}" "$IMAGE"
+    docker run -d --name "$NAME" --restart unless-stopped --shm-size=1g "${common[@]}" "$IMAGE"
   else
     container run --name "$NAME" --detach "${common[@]}" "$IMAGE"
   fi
@@ -123,9 +201,15 @@ run_detached() {
 case "$command_" in
 up)
   case "$(state)" in
-  running) echo "fragua-host: '$NAME' is already running." ;;
+  running)
+    echo "fragua-host: '$NAME' is already running."
+    ensure_network
+    attach_networks "$network"
+    ;;
   stopped)
     echo "fragua-host: starting existing '$NAME'…"
+    ensure_network
+    attach_networks "$network"
     "$engine" start "$NAME"
     ;;
   missing)
@@ -148,21 +232,32 @@ restart)
     echo "fragua-host: creating '$NAME'…"
     run_detached
     ;;
-  *) "$engine" start "$NAME" ;;
+  *)
+    ensure_network
+    attach_networks "$network"
+    "$engine" start "$NAME"
+    ;;
   esac
   ;;
 recreate)
   # Unlike up/restart (which reuse the existing container, and thus its old
   # image), this deletes the container and runs a new one from $IMAGE — the way
-  # to adopt a freshly built local/fragua:latest. Named volumes are untouched.
+  # to adopt a freshly built local/fragua:latest. Named volumes are untouched,
+  # and (Docker) so are its networks: the old container's extra networks are
+  # read before the rm and re-attached to the new one.
+  previous_networks=()
   if [[ "$(state)" != missing ]]; then
     echo "fragua-host: recreating '$NAME' from '$IMAGE'…"
+    # read -a, not mapfile: macOS still ships bash 3.2.
+    [[ "$engine" == docker ]] && read -r -a previous_networks <<<"$(extra_networks | tr '\n' ' ')"
     [[ "$(state)" == running ]] && "$engine" stop "$NAME" >/dev/null 2>&1 || true
     "$engine" rm "$NAME" >/dev/null 2>&1 || true
   else
     echo "fragua-host: creating '$NAME'…"
   fi
   run_detached
+  # The ${a[@]+…} form: an empty array is "unbound" under set -u on bash 3.2.
+  attach_networks ${previous_networks[@]+"${previous_networks[@]}"}
   ;;
 status)
   echo "fragua-host: '$NAME' is $(state)."
@@ -182,7 +277,7 @@ shell)
   #    second VM (block device, single RW attach), so exec into the live
   #    container instead and warn: secrets are RO here and $PWD is NOT mounted.
   ensure_volumes
-  flag=$([[ "$engine" == docker ]] && echo -d || echo -c)
+  flag=$([[ "$engine" == docker ]] && echo -d || echo -c)${host:+ -h $host}
   if [[ "$(state)" == running ]]; then
     {
       echo "fragua-host: WARNING — '$NAME' is RUNNING."
@@ -196,10 +291,10 @@ shell)
     exec "$engine" exec -it "$NAME" bash
   else
     exec "$engine" run --rm -it \
-      -v fragua-config:/fragua-config:rw \
-      -v fragua-secrets:/fragua-secrets:rw \
-      -v fragua-workdir:/fragua-workdir:rw \
-      -v fragua-data:/fragua-data:rw \
+      -v "$VOL_CONFIG":/fragua-config:rw \
+      -v "$VOL_SECRETS":/fragua-secrets:rw \
+      -v "$VOL_WORKDIR":/fragua-workdir:rw \
+      -v "$VOL_DATA":/fragua-data:rw \
       -v "$PWD":/host \
       "$IMAGE" bash
   fi
