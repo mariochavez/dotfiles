@@ -134,7 +134,10 @@ state() {
       echo missing
       return
     }
-    case "$s" in running) echo running ;; *) echo stopped ;; esac
+    # `restarting` is a crash loop under --restart unless-stopped: the container
+    # is live as far as stop/rm are concerned, so it must count as running —
+    # treating it as stopped skipped the stop and made rm (and recreate) fail.
+    case "$s" in running | restarting) echo running ;; *) echo stopped ;; esac
   else
     local s
     s="$(container inspect "$NAME" 2>/dev/null |
@@ -251,7 +254,12 @@ recreate)
     # read -a, not mapfile: macOS still ships bash 3.2.
     [[ "$engine" == docker ]] && read -r -a previous_networks <<<"$(extra_networks | tr '\n' ' ')"
     [[ "$(state)" == running ]] && "$engine" stop "$NAME" >/dev/null 2>&1 || true
-    "$engine" rm "$NAME" >/dev/null 2>&1 || true
+    # Fail loudly here: a swallowed rm error surfaced later as a confusing
+    # "container name is already in use" from run.
+    "$engine" rm "$NAME" >/dev/null || {
+      echo "fragua-host: could not remove '$NAME'; not recreating." >&2
+      exit 1
+    }
   else
     echo "fragua-host: creating '$NAME'…"
   fi
@@ -260,7 +268,12 @@ recreate)
   attach_networks ${previous_networks[@]+"${previous_networks[@]}"}
   ;;
 status)
-  echo "fragua-host: '$NAME' is $(state)."
+  s="$(state)"
+  if [[ "$engine" == docker && "$s" == running &&
+    "$(docker inspect -f '{{.State.Status}}' "$NAME" 2>/dev/null)" == restarting ]]; then
+    s="crash-looping (restarting) — see: docker logs --tail 20 $NAME"
+  fi
+  echo "fragua-host: '$NAME' is $s."
   ;;
 logs)
   "$engine" logs -f "$NAME"
@@ -278,6 +291,17 @@ shell)
   #    container instead and warn: secrets are RO here and $PWD is NOT mounted.
   ensure_volumes
   flag=$([[ "$engine" == docker ]] && echo -d || echo -c)${host:+ -h $host}
+  if [[ "$engine" == docker && "$(docker inspect -f '{{.State.Status}}' "$NAME" 2>/dev/null)" == restarting ]]; then
+    # Can't exec into a crash loop. Stopping it is also exactly what the setup
+    # shell wants: the RW setup VM is how you fix whatever makes it crash.
+    {
+      echo "fragua-host: '$NAME' is crash-looping (restarting) — it can't be exec'd into."
+      echo "  Stop it, then open the setup shell to fix it:"
+      echo "    fragua-host $flag down && fragua-host $flag shell"
+      echo "  Its last error:  docker logs --tail 20 $NAME"
+    } >&2
+    exit 1
+  fi
   if [[ "$(state)" == running ]]; then
     {
       echo "fragua-host: WARNING — '$NAME' is RUNNING."
