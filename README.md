@@ -91,7 +91,7 @@ curl -fsSL https://herdr.dev/install.sh | sh
 Then stow the packages:
 
 ```bash
-stow bat bin ghostty git herdr mise nvim pi starship tmux yazi zsh
+stow bat bin ghostty git herdr mise nvim pi rex starship tmux yazi zsh
 
 # claude-code needs --no-folding; see the Claude Code section below.
 stow --no-folding claude-code
