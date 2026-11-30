@@ -2,7 +2,7 @@
   "defaultModel": "kimi-k3:cloud",
   "defaultProvider": "ollama",
   "defaultThinkingLevel": "medium",
-  "lastChangelogVersion": "1.4.0",
+  "lastChangelogVersion": "1.6.1",
   "packages": [
     "npm:pi-web-access",
     "npm:pi-mcp-adapter",
@@ -49,5 +49,15 @@
   "theme": "catppuccin-macchiato",
   "extensions": [
     "-builtin:mcp"
-  ]
+  ],
+  "extensionChangelogVersions": {
+    "{\"source\":\"npm:pi-web-access\",\"scope\":\"user\"}": "0.48.0",
+    "{\"source\":\"npm:pi-mcp-adapter\",\"scope\":\"user\"}": "7.0.1",
+    "{\"source\":\"npm:pi-subagents\",\"scope\":\"user\"}": "0.90.0",
+    "{\"source\":\"npm:@spences10/pi-lsp\",\"scope\":\"user\"}": "0.1.0",
+    "{\"source\":\"npm:pi-ollama-cloud\",\"scope\":\"user\"}": "0.13.1",
+    "{\"source\":\"npm:pi-prompt-template-model\",\"scope\":\"user\"}": "0.12.3",
+    "{\"source\":\"git:github.com/kreeger/pi-statusbar\",\"scope\":\"user\"}": "0.2.4",
+    "{\"source\":\"https://github.com/davebcn87/pi-autoresearch\",\"scope\":\"user\"}": "1.9.0"
+  }
 }

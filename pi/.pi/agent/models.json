@@ -147,6 +147,23 @@
           "maxTokens": 32768,
           "name": "Qwen3.8-27B-oQ4e-mtp",
           "reasoning": false
+        },
+        {
+          "contextWindow": 65536,
+          "cost": {
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "input": 0,
+            "output": 0
+          },
+          "id": "Inkling-2-Mini-oQ4e-mtp",
+          "input": [
+            "text",
+            "image"
+          ],
+          "maxTokens": 32768,
+          "name": "Inkling 2 Mini",
+          "reasoning": true
         }
       ]
     }
