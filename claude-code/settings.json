@@ -1,13 +1,12 @@
 {
-  "includeCoAuthoredBy": false,
-  "model": "opus[1m]",
-  "effortLevel": "high",
+  "effortLevel": "medium",
   "theme": "dark-ansi",
   "permissions": {
     "defaultMode": "auto"
   },
   "env": {
-    "RECUERD0_HOOK_DISABLE": "1"
+    "RECUERD0_HOOK_DISABLE": "1",
+    "CLAUDE_CODE_DISABLE_FEEDBACK_SURVEY": "1"
   },
   "voice": {
     "enabled": true,
@@ -40,7 +39,8 @@
     "spec-driven-development@maquina": false,
     "swift-lsp@claude-plugins-official": false,
     "rails-hotwire-driver@maquina": true,
-    "hotwire-patterns@maquina": true
+    "hotwire-patterns@maquina": true,
+    "rust-analyzer-lsp@claude-plugins-official": true
   },
   "statusLine": {
     "type": "command",
@@ -57,7 +57,39 @@
             "timeout": 10
           }
         ]
+      },
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "/bin/sh -c 'rex __internal session-start --agent claude --feature-session-naming=false 2>/dev/null || true'",
+            "timeout": 5
+          }
+        ]
       }
     ]
-  }
+  },
+  "attribution": {
+    "commit": "",
+    "pr": "",
+    "sessionUrl": false
+  },
+  "sandbox": {
+    "excludedCommands": [
+      "hey"
+    ]
+  },
+  "modelSettings": {
+    "claude-fable-5-1": {
+      "effortLevel": "medium"
+    },
+    "claude-opus-5": {
+      "effortLevel": "medium"
+    },
+    "claude-opus-5-5": {
+      "effortLevel": "high"
+    }
+  },
+  "awaySummaryEnabled": false,
+  "tui": "fullscreen"
 }
