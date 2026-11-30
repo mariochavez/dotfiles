@@ -7,6 +7,7 @@ name = "catppuccin"
 mouse_capture = true
 
 show_agent_labels_on_pane_borders = false
+status_indicators = "dots"
 [advanced]
 # Roughly equivalent to tmux history-limit = 50000 lines (~50 MB scrollback).
 scrollback_limit_bytes = 52428800

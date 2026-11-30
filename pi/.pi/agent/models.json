@@ -55,6 +55,16 @@
         },
         {
           "_launch": true,
+          "contextWindow": 976000,
+          "id": "minimax-m3.1-flash:cloud",
+          "input": [
+            "text",
+            "image"
+          ],
+          "reasoning": true
+        },
+        {
+          "_launch": true,
           "contextWindow": 262144,
           "id": "kimi-k3:cloud",
           "input": [
