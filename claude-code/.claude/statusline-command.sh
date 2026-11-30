@@ -26,11 +26,19 @@ DIM="\033[38;2;86;95;137m"         # separators
 
 SEP=" ${DIM}│${RESET} "
 
-# Long paths collapse to their last two segments: …/presentaciones/punto
-MAX_DIR=40
+# Show only the last two path segments (presentaciones/punto), or just the
+# last one when those two together are still longer than MAX_DIR.
+MAX_DIR=30
 dir="${cwd/#"$HOME"/\~}"
-if [ "${#dir}" -gt "$MAX_DIR" ]; then
-  dir="…/$(basename "$(dirname "$dir")")/$(basename "$dir")"
+if [ "$dir" != "~" ] && [ "$dir" != "/" ]; then
+  leaf=$(basename "$dir")
+  parent=$(basename "$(dirname "$dir")")
+  if [ "$parent" = "/" ]; then
+    dir="/$leaf"
+  else
+    dir="$parent/$leaf"
+  fi
+  [ "${#dir}" -gt "$MAX_DIR" ] && dir="$leaf"
 fi
 
 # 187432 -> 187k, 1000000 -> 1.0M
