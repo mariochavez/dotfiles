@@ -14,11 +14,7 @@ herdr/.config/herdr/session.json
 herdr/.config/herdr/.plugins.lock
 herdr/.config/herdr/*.sock
 herdr/.config/herdr/*.sock.*
-herdr/.config/herdr/*.lock
-herdr/.config/herdr/*-lock
-# Herdr UI rewrites config-gpui.toml on every start; overrides live in the
-# tracked config-gpui.local.toml. Session snapshots are per-machine state.
-herdr/.config/herdr/config-gpui.toml
+# Session snapshots are per-machine state.
 herdr/.config/herdr/session-snapshots/
 # Installed plugins, their generated config, and the install manifest herdr
 # writes alongside them. plugins.json is a cache, not a declaration: it holds
