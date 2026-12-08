@@ -13,6 +13,13 @@ herdr/.config/herdr/release-notes.json
 herdr/.config/herdr/session.json
 herdr/.config/herdr/.plugins.lock
 herdr/.config/herdr/*.sock
+herdr/.config/herdr/*.sock.*
+herdr/.config/herdr/*.lock
+herdr/.config/herdr/*-lock
+# Herdr UI rewrites config-gpui.toml on every start; overrides live in the
+# tracked config-gpui.local.toml. Session snapshots are per-machine state.
+herdr/.config/herdr/config-gpui.toml
+herdr/.config/herdr/session-snapshots/
 # Installed plugins, their generated config, and the install manifest herdr
 # writes alongside them. plugins.json is a cache, not a declaration: it holds
 # absolute paths, resolved commit SHAs and install timestamps, so it cannot be
@@ -27,6 +34,9 @@ herdr/.config/herdr/plugins.json
 # skill vendors its own tooling; both are installed per-machine, not shared.
 pi/.pi/agent/skills/herdr/
 pi/.pi/agent/skills/impeccable/
+# Skills linked in from per-machine installs (~/.agents, equipr's cache).
+pi/.pi/agent/skills/find-skills
+pi/.pi/agent/skills/seo-audit
 
 # editor/app backups
 *.bak
