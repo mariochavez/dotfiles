@@ -1,31 +1,5 @@
 {
   "providers": {
-    "mac-arch": {
-      "api": "openai-completions",
-      "apiKey": "mac-arch",
-      "authHeader": true,
-      "baseUrl": "http://192.168.68.109:8080/v1",
-      "default": "qwen3.5-9b",
-      "models": [
-        {
-          "contextWindow": 262144,
-          "cost": {
-            "cacheRead": 0,
-            "cacheWrite": 0,
-            "input": 0,
-            "output": 0
-          },
-          "id": "qwen3.5-9b",
-          "input": [
-            "text",
-            "image"
-          ],
-          "maxTokens": 32768,
-          "name": "Qwen3.5-9B (Mac Arch)",
-          "reasoning": false
-        }
-      ]
-    },
     "ollama": {
       "api": "openai-completions",
       "apiKey": "ollama",
@@ -72,25 +46,8 @@
         },
         {
           "_launch": true,
-          "id": "qwen3.5:35b-a3b-coding-nvfp4",
-          "input": [
-            "text",
-            "image"
-          ],
-          "reasoning": true
-        },
-        {
-          "_launch": true,
           "contextWindow": 1000000,
           "id": "deepseek-v4-pro:cloud",
-          "input": [
-            "text"
-          ],
-          "reasoning": true
-        },
-        {
-          "_launch": true,
-          "id": "deepseek-v4-flash:0731-cloud",
           "input": [
             "text"
           ],
@@ -112,44 +69,45 @@
       "api": "openai-completions",
       "apiKey": "local-ai",
       "authHeader": true,
-      "baseUrl": "http://127.0.0.1:8090/v1",
-      "default": "Ornith-1.0-35B-5bit-mlx",
+      "baseUrl": "http://192.168.68.119:8090/v1",
+      "default": "Qwen4-35B-A3B-oQ4e-mtp",
       "models": [
         {
-          "contextWindow": 262144,
+          "contextWindow": 131072,
           "cost": {
             "cacheRead": 0,
             "cacheWrite": 0,
             "input": 0,
             "output": 0
           },
-          "id": "Ornith-1.0-35B-5bit-mlx",
+          "id": "Qwen4-35B-A3B-oQ4e-mtp",
           "input": [
             "text",
             "image"
           ],
           "maxTokens": 32768,
-          "name": "Ornith 35b",
+          "name": "Qwen4 35B A3B",
           "reasoning": true
         },
         {
-          "contextWindow": 262144,
+          "contextWindow": 65536,
           "cost": {
             "cacheRead": 0,
             "cacheWrite": 0,
             "input": 0,
             "output": 0
           },
-          "id": "Qwen3.8-27B-oQ4e-mtp",
+          "id": "Qwen4-35B-A3B-oQ6e-mtp",
           "input": [
-            "text"
+            "text",
+            "image"
           ],
           "maxTokens": 32768,
-          "name": "Qwen3.8-27B-oQ4e-mtp",
-          "reasoning": false
+          "name": "Qwen4 35B A3B Q6e",
+          "reasoning": true
         },
         {
-          "contextWindow": 65536,
+          "contextWindow": 131072,
           "cost": {
             "cacheRead": 0,
             "cacheWrite": 0,

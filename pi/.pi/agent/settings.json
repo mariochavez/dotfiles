@@ -1,8 +1,13 @@
 {
-  "defaultModel": "kimi-k3:cloud",
+  "defaultModel": "glm-5.3-flash:cloud",
   "defaultProvider": "ollama",
   "defaultThinkingLevel": "medium",
-  "lastChangelogVersion": "1.6.1",
+  "modelThinkingLevels": {
+    "omlx/Qwen4-35B-A3B-oQ4e-mtp": "medium",
+    "omlx/Qwen4-35B-A3B-oQ6e-mtp": "medium",
+    "omlx/Inkling-2-Mini-oQ4e-mtp": "medium"
+  },
+  "lastChangelogVersion": "1.8.0",
   "packages": [
     "npm:pi-web-access",
     "npm:pi-mcp-adapter",
@@ -58,6 +63,6 @@
     "{\"source\":\"npm:pi-ollama-cloud\",\"scope\":\"user\"}": "0.13.1",
     "{\"source\":\"npm:pi-prompt-template-model\",\"scope\":\"user\"}": "0.12.3",
     "{\"source\":\"git:github.com/kreeger/pi-statusbar\",\"scope\":\"user\"}": "0.2.4",
-    "{\"source\":\"https://github.com/davebcn87/pi-autoresearch\",\"scope\":\"user\"}": "1.9.0"
+    "{\"source\":\"https://github.com/davebcn87/pi-autoresearch\",\"scope\":\"user\"}": "2.4.0"
   }
 }
