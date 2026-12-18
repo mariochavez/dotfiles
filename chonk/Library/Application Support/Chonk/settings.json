@@ -1,0 +1,38 @@
+{
+  "inbox": {
+    "add_own_issues": false,
+    "add_own_pull_requests": true,
+    "fallback_group": "Inbox",
+    "groups": [
+      {
+        "include_in_total_count": true,
+        "name": "JLG",
+        "system_notifications_enabled": true
+      },
+      {
+        "include_in_total_count": true,
+        "name": "RP",
+        "system_notifications_enabled": true
+      },
+      {
+        "include_in_total_count": true,
+        "name": "Inbox",
+        "system_notifications_enabled": true
+      }
+    ],
+    "rules": [
+      {
+        "group": "JLG",
+        "orgs": [
+          "Johnson-Law-Group"
+        ]
+      },
+      {
+        "group": "RP",
+        "orgs": [
+          "opal-energy"
+        ]
+      }
+    ]
+  }
+}

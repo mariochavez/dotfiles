@@ -18,6 +18,7 @@ These dotfiles are my base configuration for the following tools.
 - [Tmux](https://github.com/tmux/tmux)
 - [Claude Code](https://claude.com/claude-code)
 - [herdr](https://herdr.dev/)
+- [Chonk](https://chonk.gg/) (macOS: only `settings.json`, the inbox groups and rules)
 - [mise](https://mise.jdx.dev/)
 - [zsh-autosuggestions](https://github.com/zsh-users/zsh-autosuggestions)
 - [zsh-syntax-highlighting](https://github.com/zsh-users/zsh-syntax-highlighting)

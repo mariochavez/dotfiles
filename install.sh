@@ -21,7 +21,7 @@ STOW_PACKAGES=(bat bin claude-code ghostty git herdr mise nvim pi rex starship t
 # machine where ~/.claude does not exist yet gets ~/.claude symlinked straight
 # at the repo, and Claude Code then writes history.jsonl, sessions/, and
 # projects/ into these dotfiles.
-NO_FOLDING=(claude-code)
+NO_FOLDING=(claude-code chonk)
 
 DO_PACKAGES=1
 DO_STOW=1
@@ -59,6 +59,11 @@ say "Platform: $OS$([ "$IS_OMARCHY" -eq 1 ] && echo ' (Omarchy)')"
 # there would shadow the real binaries.
 if [ "$OS" = linux ]; then
   STOW_PACKAGES+=(bin-linux)
+fi
+# Chonk keeps settings.json beside its database (chonk.db holds the license
+# and GitHub account), so only that one file is stowed, never the folder.
+if [ "$OS" = macos ]; then
+  STOW_PACKAGES+=(chonk)
 fi
 
 ########## PACKAGES ##########
